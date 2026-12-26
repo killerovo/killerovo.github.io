@@ -53,33 +53,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .site-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   min-height: 64px;
   padding: 0 5vw;
   border-bottom: 1px solid var(--line);
   background: rgba(251, 250, 245, .92);
 }
 .site-header a { text-decoration: none; }
-.site-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--green-deep);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: .04em;
-}
-.brand-mark {
-  display: grid;
-  width: 28px;
-  height: 28px;
-  place-items: center;
-  border: 1px solid #b9cdc0;
-  border-radius: 50%;
-  background: var(--green-pale);
-  font-family: var(--serif);
-  font-size: 17px;
-}
 .header-link {
   color: var(--muted);
   font-size: 12px;
@@ -318,7 +298,6 @@ h1, h2, h3, p { margin-top: 0; }
 }
 @media (max-width: 600px) {
   .site-header { min-height: 56px; padding: 0 18px; }
-  .site-brand { font-size: 12px; }
   .header-link { font-size: 10px; }
   .route-shell { width: calc(100% - 28px); padding: 24px 0 20px; }
   .hero { padding-top: 4px; padding-bottom: 25px; }
