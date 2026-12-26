@@ -1,28 +1,40 @@
 # Li Zhijiang · Personal Site
 
-My academic homepage & toolbox, hosted on GitHub Pages.
+Academic homepage and a small collection of practical tools, hosted on GitHub Pages.
 
-**Live** → [killerovo.github.io](https://killerovo.github.io)
+**Live:** [killerovo.github.io](https://killerovo.github.io)
 
-## Pages
+## Structure
 
-| Page | Description |
-|------|-------------|
-| `index.html` | Home |
-| `gomoku.html` | Gomoku · 方圆 — real-time PvP over Supabase |
-| `rubiks-cube.html` | 3D Rubik's Cube |
-| `maze-search.html` | Maze pathfinding |
-| `music.html` | Shared music player — real-time sync via Supabase |
-| `ui.html` | Anniversary countdown |
-| `kali-tutorial.html` | Kali Linux guide |
-| `mcp-skills-guide.html` | MCP Skills guide |
-| `autodl-claude-code.html` | AutoDL + Claude Code guide |
+```text
+.
+├── index.html                 # homepage shell
+├── contents/                  # editable homepage content
+│   ├── config.yml
+│   ├── home.md
+│   ├── tools.md
+│   └── blogs.md
+├── tools/
+│   └── sichuan-route/         # Sichuan Lixiaolu route guide
+│       ├── index.html
+│       ├── styles.css
+│       ├── app.js
+│       ├── data/               # route points and geometry
+│       └── vendor/             # local Leaflet assets
+├── static/                    # shared homepage styles, scripts, and assets
+└── ui.html                    # U&I page
+```
 
 ## Stack
 
-- Vanilla HTML/CSS/JS, no frameworks
-- [Supabase](https://supabase.com) — real-time DB & subscriptions
-- Canvas 2D / Three.js
+- Vanilla HTML, CSS, and JavaScript
+- Markdown and YAML content loaded by the homepage
+- Leaflet with OpenStreetMap tiles for the route guide
+- Supabase REST API for the optional site visitor counter
+
+## Local development
+
+Serve the repository root with any static file server, then open `index.html`. The route guide is available at `tools/sichuan-route/`.
 
 ## License
 

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f4f2eb">
+  <meta name="description" content="四川理小路环线自驾攻略：路线地图、沿途站点与行车提醒。">
+  <title>理小路环线｜四川自驾攻略</title>
+  <link rel="icon" type="image/x-icon" href="../../static/assets/favicon.ico">
+  <link rel="stylesheet" href="./vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="route-app">
+    <header class="site-header">
+      <a class="site-brand" href="../../index.html#tools">
+        <span class="brand-mark" aria-hidden="true">山</span>
+        <span>killerovo / tools</span>
+      </a>
+      <a class="header-link" href="../../index.html#tools">返回工具箱</a>
+    </header>
+
+    <main class="route-shell">
+      <section class="hero" aria-labelledby="page-title">
+        <h1 id="page-title">理小路环线</h1>
+      </section>
+
+      <section class="toolbar" aria-label="地图操作">
+        <div class="toolbar-actions">
+          <button class="btn btn-primary" id="fitBtn" type="button">看全线</button>
+          <button class="btn" id="focusBtn" type="button">重点位置</button>
+          <button class="btn" id="routeToggle" type="button">隐藏路线</button>
+          <button class="btn" id="fullscreenBtn" type="button">地图全屏</button>
+          <button class="btn" id="exportBtn" type="button">导出 GeoJSON</button>
+          <button class="btn" id="addBtn" type="button">添加站点</button>
+          <button class="btn" id="clearCustomBtn" type="button">清除自定义点</button>
+        </div>
+      </section>
+
+      <section class="workspace" aria-label="路线地图与站点信息">
+        <div class="map-panel" id="mapPanel">
+          <div id="map" aria-label="理小路环线地图"></div>
+          <div class="map-status"><strong id="mapStatusTitle">路线总览</strong><span id="mapStatusText">点击站点或列表查看介绍</span></div>
+          <button class="map-home btn btn-small" id="zoomHome" type="button" title="回到整条路线">⌖ 看全线</button>
+          <button class="map-tip" id="mapTip" type="button" hidden>点一下地图放置站点 · Esc 取消</button>
+        </div>
+
+        <aside class="guide-panel">
+          <div class="panel-head">
+            <div class="panel-heading"><h2>沿途站点</h2><span id="listCount">17 / 17</span></div>
+            <p class="panel-subtitle">路线点位是行程参考，不替代当天导航和景区公告。</p>
+            <label class="search"><span class="sr-only">搜索站点</span><input id="searchInput" type="search" placeholder="搜景点、村寨或路段" autocomplete="off"></label>
+            <div class="filters" aria-label="路线区段筛选">
+              <button class="filter active" data-stage="全部" type="button">全部</button>
+              <button class="filter" data-stage="去程" type="button">去程</button>
+              <button class="filter" data-stage="理小路" type="button">理小路</button>
+              <button class="filter" data-stage="返程" type="button">返程</button>
+              <button class="filter" data-stage="收藏" type="button">收藏</button>
+            </div>
+          </div>
+          <div class="panel-body" id="listView">
+            <div class="point-list" id="pointList"></div>
+          </div>
+          <div class="panel-body" id="detailView" hidden>
+            <article class="detail">
+              <button class="detail-back" id="backBtn" type="button">← 返回站点列表</button>
+              <div class="detail-kicker"><span class="detail-number" id="detailNumber">01</span><span id="detailMeta">去程 · 城市节点</span></div>
+              <h3 id="detailTitle"></h3>
+              <p class="detail-summary" id="detailSummary"></p>
+              <p class="detail-intro" id="detailIntro"></p>
+              <div class="detail-stats">
+                <div class="detail-stat"><small>建议停留</small><strong id="detailStay"></strong></div>
+                <div class="detail-stat"><small>地图位置</small><strong id="detailCoords"></strong></div>
+              </div>
+              <div class="detail-block"><h4>现场看什么</h4><div class="tags" id="detailHighlights"></div></div>
+              <div class="detail-block"><h4>路上提醒</h4><div class="detail-tip" id="detailTip"></div></div>
+              <div class="detail-block" id="sourceBlock" hidden><h4>延伸资料</h4><a class="detail-source" id="detailSource" href="#" target="_blank" rel="noopener"></a></div>
+              <div class="detail-actions">
+                <button class="btn btn-small" id="detailStar" type="button" aria-label="收藏站点">☆</button>
+                <button class="btn btn-small" id="copyCoordBtn" type="button">复制坐标</button>
+                <button class="btn btn-small" id="amapBtn" type="button">高德地图搜索</button>
+              </div>
+              <div class="detail-nav">
+                <button id="previousBtn" type="button"><small>上一站</small><span id="previousName"></span></button>
+                <button id="nextBtn" type="button"><small>下一站</small><span id="nextName"></span></button>
+              </div>
+            </article>
+          </div>
+        </aside>
+      </section>
+
+      <footer class="site-footer">
+        <span><strong>行车提示：</strong>山区天气、道路和景区开放情况变化快，出发当天请核对官方公告。</span>
+        <button class="btn btn-small" id="copySummaryBtn" type="button">复制路线摘要</button>
+      </footer>
+    </main>
+  </div>
+
+  <dialog class="dialog" id="addDialog">
+    <form class="dialog-inner" id="addForm">
+      <h2>添加一个自定义站点</h2>
+      <p id="addCoords">位置已从地图选取。</p>
+      <label class="field"><span>名称</span><input id="newPointName" maxlength="60" required placeholder="例如：观景停车点"></label>
+      <label class="field"><span>备注（可选）</span><textarea id="newPointNote" rows="3" maxlength="240" placeholder="停车、拍照或补给提醒"></textarea></label>
+      <div class="dialog-actions"><button class="btn" id="cancelAdd" type="button">取消</button><button class="btn btn-primary" type="submit">保存站点</button></div>
+    </form>
+  </dialog>
+
+  <script src="./vendor/leaflet/leaflet.js"></script>
+  <script src="./data/route-geometry.js"></script>
+  <script src="./data/route-points.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

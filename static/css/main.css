@@ -1369,7 +1369,6 @@ html { background: #0d0d12; }
 [data-theme="light"] .footer-links a:hover { color: var(--accent); }
 [data-theme="light"] .site-footer-unified,
 [data-theme="light"] .site-footer-unified a { color: #1a1a1a; }
-[data-theme="light"] .visitor-counter { color: #1a1a1a; opacity: 0.85; }
 
 /* ===== 统一页脚 ===== */
 .site-footer-unified {
@@ -1408,11 +1407,4 @@ html { background: #0d0d12; }
   background: var(--accent);
   color: #fff;
   border-color: var(--accent);
-}
-
-/* ===== 访问计数器 ===== */
-.visitor-counter {
-  display: inline-flex; align-items: center; gap: 6px;
-  font-size: 12px; color: var(--text-tertiary); opacity: 0.7;
-  margin-top: 8px;
 }
