@@ -310,8 +310,9 @@ h1, h2, h3, p { margin-top: 0; }
   .route-shell { width: min(720px, calc(100% - 40px)); padding-top: 30px; }
   .toolbar-actions { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .workspace { grid-template-columns: 1fr; min-height: 0; }
-  .map-panel, #map { min-height: 52vh; }
-  .guide-panel { border-top: 1px solid var(--line); border-left: 0; }
+  .map-panel { height: 52vh; min-height: 320px; }
+  #map { height: 100%; min-height: 0; }
+  .guide-panel { min-height: 0; border-top: 1px solid var(--line); border-left: 0; }
   .panel-body { max-height: none; }
   .site-footer { padding-bottom: 20px; }
 }
@@ -326,7 +327,8 @@ h1, h2, h3, p { margin-top: 0; }
   .toolbar-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .toolbar-actions .btn { min-width: 0; }
   .workspace, .guide-panel { border-right: 0; border-left: 0; }
-  .map-panel, #map { min-height: 47vh; }
+  .map-panel { height: 47vh; min-height: 280px; }
+  #map { height: 100%; min-height: 0; }
   .map-status { top: 9px; left: 9px; max-width: calc(100% - 18px); }
   .map-tip { right: 9px; bottom: 9px; }
   .panel-head, .detail { padding-right: 15px; padding-left: 15px; }

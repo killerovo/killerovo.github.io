@@ -92,12 +92,21 @@ if (location.protocol === 'file:') {
   byId('mapStatusTitle').textContent = '请通过网站地址打开';
   byId('mapStatusText').textContent = '直接打开文件时，在线底图不会加载';
 } else {
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  var tileErrors = 0;
+  var baseTileLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>',
     updateWhenIdle: true,
     keepBuffer: 2
-  }).addTo(map);
+  });
+  baseTileLayer.on('tileerror', function () {
+    tileErrors += 1;
+    if (tileErrors >= 3) {
+      byId('mapStatusTitle').textContent = '底图加载失败';
+      byId('mapStatusText').textContent = '路线仍可用，请检查手机网络或稍后重试';
+    }
+  });
+  baseTileLayer.addTo(map);
 }
 
 var routeHalo = L.polyline(routeCoords, {
@@ -396,6 +405,22 @@ byId('fullscreenBtn').addEventListener('click', async function () {
 });
 document.addEventListener('fullscreenchange', function () { window.setTimeout(function () { map.invalidateSize(); }, 200); });
 
+var mapResizeTimer;
+function refreshMapSize(delay) {
+  window.clearTimeout(mapResizeTimer);
+  mapResizeTimer = window.setTimeout(function () {
+    map.invalidateSize({ pan: false });
+  }, delay || 0);
+}
+window.addEventListener('resize', function () { refreshMapSize(120); }, { passive: true });
+window.addEventListener('orientationchange', function () { refreshMapSize(300); }, { passive: true });
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', function () { refreshMapSize(120); }, { passive: true });
+}
+document.addEventListener('visibilitychange', function () {
+  if (!document.hidden) refreshMapSize(120);
+});
+
 byId('backBtn').addEventListener('click', function () { setView('list'); });
 byId('detailStar').addEventListener('click', function () { toggleFavorite(state.selectedId); });
 byId('previousBtn').addEventListener('click', function () {
@@ -455,4 +480,4 @@ document.addEventListener('keydown', function (event) {
 renderMarkers();
 renderList();
 fitAll();
-window.setTimeout(function () { map.invalidateSize(); }, 180);
+refreshMapSize(180);
