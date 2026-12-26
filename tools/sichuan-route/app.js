@@ -92,21 +92,55 @@ if (location.protocol === 'file:') {
   byId('mapStatusTitle').textContent = '请通过网站地址打开';
   byId('mapStatusText').textContent = '直接打开文件时，在线底图不会加载';
 } else {
-  var tileErrors = 0;
-  var baseTileLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 19,
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>',
-    updateWhenIdle: true,
-    keepBuffer: 2
-  });
-  baseTileLayer.on('tileerror', function () {
-    tileErrors += 1;
-    if (tileErrors >= 3) {
+  var tileSources = [
+    {
+      url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>'
+    },
+    {
+      url: 'https://tile.openstreetmap.de/{z}/{x}/{y}.png',
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>'
+    },
+    {
+      url: 'https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png',
+      subdomains: 'abc',
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>'
+    }
+  ];
+  var baseTileLayer;
+
+  function useTileSource(index) {
+    var source = tileSources[index];
+    var errors = 0;
+    var switched = false;
+    var tileOptions = {
+      maxZoom: 19,
+      attribution: source.attribution,
+      updateWhenIdle: true,
+      keepBuffer: 2
+    };
+    if (source.subdomains) tileOptions.subdomains = source.subdomains;
+
+    var layer = L.tileLayer(source.url, tileOptions);
+    baseTileLayer = layer;
+    layer.on('tileerror', function () {
+      errors += 1;
+      if (errors < 3) return;
+      if (!switched && index + 1 < tileSources.length) {
+        switched = true;
+        map.removeLayer(layer);
+        byId('mapStatusTitle').textContent = '正在切换底图';
+        byId('mapStatusText').textContent = '默认地图服务不可用，正在尝试备用服务';
+        useTileSource(index + 1);
+        return;
+      }
       byId('mapStatusTitle').textContent = '底图加载失败';
       byId('mapStatusText').textContent = '路线仍可用，请检查手机网络或稍后重试';
-    }
-  });
-  baseTileLayer.addTo(map);
+    });
+    layer.addTo(map);
+  }
+
+  useTileSource(0);
 }
 
 var routeHalo = L.polyline(routeCoords, {
