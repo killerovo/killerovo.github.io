@@ -94,6 +94,11 @@ if (location.protocol === 'file:') {
 } else {
   var tileSources = [
     {
+      url: 'https://webrd0{s}.is.autonavi.com/appmaptile?style=7&x={x}&y={y}&z={z}&lang=zh_cn&size=1&scale=1',
+      subdomains: '1234',
+      attribution: '&copy; 高德地图'
+    },
+    {
       url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>'
     },
@@ -108,6 +113,7 @@ if (location.protocol === 'file:') {
     }
   ];
   var baseTileLayer;
+  var mobileFirst = window.matchMedia && window.matchMedia('(max-width: 980px)').matches;
 
   function useTileSource(index) {
     var source = tileSources[index];
@@ -130,7 +136,7 @@ if (location.protocol === 'file:') {
         switched = true;
         map.removeLayer(layer);
         byId('mapStatusTitle').textContent = '正在切换底图';
-        byId('mapStatusText').textContent = '默认地图服务不可用，正在尝试备用服务';
+        byId('mapStatusText').textContent = '当前地图服务不可用，正在尝试备用服务';
         useTileSource(index + 1);
         return;
       }
@@ -140,7 +146,7 @@ if (location.protocol === 'file:') {
     layer.addTo(map);
   }
 
-  useTileSource(0);
+  useTileSource(mobileFirst ? 0 : 1);
 }
 
 var routeHalo = L.polyline(routeCoords, {
@@ -440,19 +446,29 @@ byId('fullscreenBtn').addEventListener('click', async function () {
 document.addEventListener('fullscreenchange', function () { window.setTimeout(function () { map.invalidateSize(); }, 200); });
 
 var mapResizeTimer;
-function refreshMapSize(delay) {
+var didInitialMapFit = false;
+function refreshMapSize(delay, refit) {
   window.clearTimeout(mapResizeTimer);
   mapResizeTimer = window.setTimeout(function () {
+    var container = byId('map');
+    if (!container || !container.clientWidth || !container.clientHeight) return;
     map.invalidateSize({ pan: false });
+    if (refit || !didInitialMapFit) {
+      fitAll();
+      didInitialMapFit = true;
+    }
   }, delay || 0);
 }
-window.addEventListener('resize', function () { refreshMapSize(120); }, { passive: true });
-window.addEventListener('orientationchange', function () { refreshMapSize(300); }, { passive: true });
+window.addEventListener('resize', function () { refreshMapSize(120, false); }, { passive: true });
+window.addEventListener('orientationchange', function () { refreshMapSize(300, true); }, { passive: true });
 if (window.visualViewport) {
-  window.visualViewport.addEventListener('resize', function () { refreshMapSize(120); }, { passive: true });
+  window.visualViewport.addEventListener('resize', function () { refreshMapSize(120, false); }, { passive: true });
+}
+if (window.ResizeObserver) {
+  new ResizeObserver(function () { refreshMapSize(100, false); }).observe(byId('mapPanel'));
 }
 document.addEventListener('visibilitychange', function () {
-  if (!document.hidden) refreshMapSize(120);
+  if (!document.hidden) refreshMapSize(120, false);
 });
 
 byId('backBtn').addEventListener('click', function () { setView('list'); });
@@ -513,5 +529,4 @@ document.addEventListener('keydown', function (event) {
 
 renderMarkers();
 renderList();
-fitAll();
-refreshMapSize(180);
+refreshMapSize(180, true);
